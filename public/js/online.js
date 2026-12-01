@@ -8,8 +8,8 @@
   const useManagedRoute = root.Config?.source === 'injected' && [render, cloudflare].includes(root.Config.serverUrl);
   const route = root.createBackendRouter && useManagedRoute
     ? root.createBackendRouter({
-      primary: { id: 'render', url: render, websocketPath: '/ws', timeoutMs: 12000 },
-      standby: { id: 'cloudflare', url: cloudflare, websocketPath: '/ws', timeoutMs: 5000 },
+      primary: { id: 'render', url: render, websocketPath: '/ws', timeoutMs: 60000 },
+      standby: { id: 'cloudflare', url: cloudflare, websocketPath: '/ws', timeoutMs: 12000 },
       pin: new URLSearchParams(root.location.search).get('backend')
     })
     : null;
