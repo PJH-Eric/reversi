@@ -117,8 +117,10 @@
       // 寬螢幕：四個角落有空位放按鈕，棋盤盡量放大；窄螢幕：上下各留一排給浮動按鈕
       const sideFit = CW - CH > 220, portrait = CH > CW * 1.25;
       const pad = sideFit ? 14 : 62;
-      S = Math.max(120, Math.min(CW - 16, CH - pad * 2));
-      X0 = Math.round((CW - S) / 2);
+      // 橫向：左側固定欄放回合、子數、提示／暫停，右側一欄放首頁／語言／設定，棋盤只用中間剩下的空間
+      const SIDE_L = 214, SIDE_R = 62;
+      S = sideFit ? Math.max(120, Math.min(CW - SIDE_L - SIDE_R, CH - pad * 2)) : Math.max(120, Math.min(CW - 16, CH - pad * 2));
+      X0 = sideFit ? Math.round(SIDE_L + (CW - SIDE_L - SIDE_R - S) / 2) : Math.round((CW - S) / 2);
       // 直向：棋盤往上靠，下方留一塊給房間面板、提示鈕與確認列；其他情況置中
       Y0 = portrait ? Math.round(Math.max(pad - 6, (CH - S) * 0.34)) : Math.round((CH - S) / 2);
       if (canvasEl.parentNode && canvasEl.parentNode.dataset) canvasEl.parentNode.dataset.fit = sideFit ? 'side' : portrait ? 'portrait' : 'stack';

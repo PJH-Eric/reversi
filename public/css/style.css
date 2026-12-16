@@ -402,3 +402,13 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 /* 線上大廳：直向替聊天鈕留底列，矮橫向留左側，按鈕不會被壓住 */
 .screens:has(#scr-lobby.on) { padding-bottom: calc(88px + var(--safe-b)); }
 @media (max-height: 500px) { .screens:has(#scr-lobby.on) { padding-bottom: calc(12px + var(--safe-b)); padding-left: calc(84px + var(--safe-l, 0px)); } }
+
+/* 橫向（棋盤佔滿高度）：回合、子數、提示／暫停固定在左側欄，首頁／語言／設定直排在右側欄，
+   與 scene2d.js 的 SIDE_L（214px）／SIDE_R（62px）保留區一致，任何按鈕都不會壓到棋格 */
+#app[data-in-game="1"] #view[data-fit="side"] .hud-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+#app[data-in-game="1"] #view[data-fit="side"] .turn-chip { max-width: 194px; }
+#app[data-in-game="1"] #view[data-fit="side"] .hud-right,
+#app[data-in-game="1"] #view[data-fit="side"] .hud-right .language-controls { flex-direction: column; align-items: flex-end; gap: 8px; }
+#app[data-in-game="1"] #view[data-fit="side"] .hud-right { position: absolute; top: 0; right: 0; margin-left: 0; }
+#view[data-fit="side"] .hud-bottom { max-width: 194px; }
+#view[data-fit="side"] .confirm-bar { max-width: 194px; }
