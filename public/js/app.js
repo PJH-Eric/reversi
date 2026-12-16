@@ -451,7 +451,8 @@
     const t = G.state.turn, mine = G.me === t;
     chip.hidden = false; chip.className = 'turn-chip' + (mine ? ' mine' : '');
     // 單機開局第一手：把「你執哪色、誰先下」併進同一個提示，不再另跳吐司
-    const opening = isLocal() && !G.hist.length;
+    // 極窄螢幕放不下整句，直接顯示輪到誰（執子顏色看旁邊的棋子）
+    const opening = isLocal() && !G.hist.length && innerWidth >= 350;
     chip.replaceChildren(discIco(t, 'sm'), opening ? T(G.me === BLACK ? 'chip.firstBlack' : 'chip.firstWhite') : mine ? T('chip.yourTurn') : (isLocal() ? T('chip.cpu') : T('chip.turnOf', { n: G.names[t] || COLOR_NAME[t] })));
   }
 
