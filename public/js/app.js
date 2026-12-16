@@ -179,7 +179,6 @@
     scene.sync(G.state.board); applyCameraSide(true);
     Sound.play('start');
     fullRefresh();
-    toast(T(color === BLACK ? 'toast.youBlack' : 'toast.youWhite'));
     maybeAI();
   }
 
@@ -190,6 +189,7 @@
     const base = G.level === 'toddler' ? 900 : 520;
     setTimeout(() => {
       if (token !== G.aiToken || gid !== G.gameId || !isLocal() || G.state.over) return;
+      if (G.paused) { G.aiWaiting = true; return; }
       const idx = AI.choose(G.state, G.level, G.rng);
       if (idx < 0) return;
       playMove(idx, G.state.turn);
@@ -304,7 +304,7 @@
     const m = Store.get('confirmMove');
     return m === 'on' || (m === 'auto' && (pointerType === 'touch' || pointerType === 'pen'));
   }
-  function clearSelection() { G.selected = -1; scene.setSelected(-1, null); scene.setGhost(-1); $('confirm-bar').hidden = true; }
+  function clearSelection() { G.selected = -1; scene.setSelected(-1, null); scene.setGhost(-1); $('confirm-bar').hidden = true; renderHudCounts(); }
 
   // 預覽落子：提示「再點同格落子」、翻子數與上一手的橘圈說明
   function showConfirmBar(n) {
@@ -312,6 +312,7 @@
     $('confirm-text').textContent = T('hud.confirmBar') + T('hud.confirmFlips', { n });
     $('confirm-last').hidden = !last;
     bar.hidden = false;
+    renderHudCounts();
   }
   function onTap(e) {
     Sound.unlock();
@@ -406,6 +407,20 @@
         h('div', { class: 'cnt', 'aria-label': T('score.aria', { c: COLOR_NAME[col], n: col === BLACK ? cc.black : cc.white }) }, col === BLACK ? cc.black : cc.white));
     });
     sb.replaceChildren(rows[0], rows[1]);
+    renderHudCounts(cc);
+  }
+
+  /* 棋盤下方的黑白子數；預覽落子時，在雙方旁邊標出落子後的增減 */
+  function renderHudCounts(cc) {
+    const box = $('hud-counts'); if (!box || !G.state) return;
+    cc = cc || R.count(G.state.board);
+    let dB = 0, dW = 0;
+    if (G.selected >= 0 && !G.busy && G.me) {
+      const n = R.flipsFor(G.state.board, G.selected, G.me).length;
+      if (G.me === BLACK) { dB = n + 1; dW = -n; } else { dW = n + 1; dB = -n; }
+    }
+    const pill = (col, n, d) => h('span', { class: 'cnt-pill' + (G.state.turn === col && !G.state.over ? ' turn' : ''), 'aria-label': T('score.aria', { c: COLOR_NAME[col], n }) }, discIco(col, 'sm'), h('b', null, String(n)), d ? h('small', { class: d > 0 ? 'up' : 'down' }, (d > 0 ? '+' : '−') + Math.abs(d)) : null);
+    box.replaceChildren(pill(BLACK, cc.black, dB), pill(WHITE, cc.white, dW));
   }
 
   function renderHistory() {
@@ -435,7 +450,9 @@
     if (!inGame() || !G.state || G.state.over || (isOnline() && G.room && G.room.status !== 'playing')) { chip.hidden = true; return; }
     const t = G.state.turn, mine = G.me === t;
     chip.hidden = false; chip.className = 'turn-chip' + (mine ? ' mine' : '');
-    chip.replaceChildren(discIco(t, 'sm'), mine ? T('chip.yourTurn') : (isLocal() ? T('chip.cpu') : T('chip.turnOf', { n: G.names[t] || COLOR_NAME[t] })));
+    // 單機開局第一手：把「你執哪色、誰先下」併進同一個提示，不再另跳吐司
+    const opening = isLocal() && !G.hist.length;
+    chip.replaceChildren(discIco(t, 'sm'), opening ? T(G.me === BLACK ? 'chip.firstBlack' : 'chip.firstWhite') : mine ? T('chip.yourTurn') : (isLocal() ? T('chip.cpu') : T('chip.turnOf', { n: G.names[t] || COLOR_NAME[t] })));
   }
 
   function renderSideActions() {
@@ -460,6 +477,21 @@
     const c = R.count(G.state.board), winner = R.other(G.me);
     Store.addStats({ games: 1, wins: 0, losses: 1, draws: 0, bestMargin: 0 });
     showResult({ outcome: 'lose', why: () => T('result.resigned', { b: c.black, w: c.white }), black: c.black, white: c.white, winner });
+  }
+  /* 暫停：電腦的下一手先等著；選單集中繼續／重新開始／投降／離開，投降不再緊鄰提示鈕 */
+  function openPause() {
+    if (!isLocal() || !G.state || G.state.over || G.resultShown || G.paused) return;
+    G.paused = true;
+    const run = fn => { m.close('act'); fn(); };
+    const m = modal({
+      title: T('pause.title'), cls: 'small',
+      body: h('div', { class: 'pause-list' },
+        h('button', { class: 'btn primary', type: 'button', onclick: () => m.close('resume') }, T('pause.resume')),
+        h('button', { class: 'btn', type: 'button', onclick: () => run(restartLocal) }, T('act.restart')),
+        h('button', { class: 'btn danger', type: 'button', onclick: () => run(resignLocal) }, h('span', { html: icon('flag') }), T('act.resign')),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => run(askLeaveLocal) }, h('span', { html: icon('exit') }), T('act.leave'))),
+      onClose: () => { G.paused = false; if (G.aiWaiting) { G.aiWaiting = false; maybeAI(); } }
+    });
   }
   async function restartLocal() { if (G.state && !G.state.over && G.hist.length && !(await confirmDialog(T('dlg.restartTitle'), T('dlg.restartText'), T('dlg.restartOk'), true))) return; hideResult(); startLocal(G.localCfg); }
   async function askLeaveLocal() { if (G.state && !G.state.over && G.hist.length && !(await confirmDialog(T('dlg.leaveTitle'), T('dlg.leaveText'), T('dlg.leaveOk'), true))) return; goHome(); }
@@ -800,7 +832,7 @@
   $('side-toggle').addEventListener('click', () => setSide(app.dataset.side !== 'open'));
   $('side-close').addEventListener('click', () => { setSide(false); $('side-toggle').focus(); });
   $('side-backdrop').addEventListener('click', () => setSide(false));
-  $('btn-resign-local').addEventListener('click', resignLocal);
+  $('btn-pause').addEventListener('click', openPause);
   $('btn-home').addEventListener('click', async () => {
     if (G.screen === 'game') { if (isLocal()) { askLeaveLocal(); } else { askLeaveRoom(); } return; }
     if (G.screen === 'lobby') { Net.close(); G.invite = null; }

@@ -257,7 +257,7 @@
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       const pulse = 0.5 + 0.5 * Math.sin(t / 380);
       // 上一步
-      if (last >= 0 && discs[last]) { const p = center(last); ctx.strokeStyle = 'rgba(255,157,60,.95)'; ctx.lineWidth = Math.max(2, CELL * 0.055); ctx.beginPath(); ctx.arc(p.x, p.y, CELL * 0.47, 0, Math.PI * 2); ctx.stroke(); }
+      if (last >= 0 && discs[last]) { const p = center(last), k = CELL * 0.34, x0 = p.x - CELL * 0.5, y0 = p.y - CELL * 0.5; ctx.fillStyle = 'rgba(255,157,60,.98)'; ctx.strokeStyle = 'rgba(58,36,16,.85)'; ctx.lineWidth = Math.max(1.5, CELL * 0.03); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + k, y0); ctx.lineTo(x0, y0 + k); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       // 棋子
       for (let i = 0; i < 64; i++) {
         const d = discs[i]; if (!d) continue;
@@ -270,8 +270,13 @@
         } else drawDisc(p.x, p.y, d.up, 1, 1, 0, null);
       }
       // 提示與游標
-      ctx.fillStyle = 'rgba(16,104,58,' + (0.78 + 0.2 * pulse) + ')'; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1.5, CELL * 0.03);
-      for (let n = 0; n < legal.length; n++) { const p = center(legal[n]), r = CELL * (reduce ? 0.17 : 0.16 + 0.03 * pulse); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      // 合法落點：空心圈（外白內深綠，木紋上也清楚）
+      for (let n = 0; n < legal.length; n++) {
+        const p = center(legal[n]), r = CELL * (reduce ? 0.2 : 0.19 + 0.02 * pulse), lw = Math.max(2.5, CELL * 0.06);
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = lw + Math.max(2, CELL * 0.04); ctx.stroke();
+        ctx.strokeStyle = 'rgba(16,104,58,' + (0.88 + 0.12 * pulse) + ')'; ctx.lineWidth = lw; ctx.stroke();
+      }
       if (hint >= 0) { const p = center(hint); ctx.strokeStyle = 'rgba(70,225,130,' + (0.6 + 0.4 * pulse) + ')'; ctx.lineWidth = Math.max(3, CELL * 0.08); ctx.beginPath(); ctx.arc(p.x, p.y, CELL * (reduce ? 0.36 : 0.34 + 0.05 * pulse), 0, Math.PI * 2); ctx.stroke(); }
       if (hover >= 0) { drawSquare(hover, 'rgba(255,255,255,.4)', Math.max(2, CELL * 0.04)); }
       if (ghost.i >= 0 && ghost.p) drawDisc(center(ghost.i).x, center(ghost.i).y, ghost.p, 1, 1, 0, 0.55);

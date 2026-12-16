@@ -370,3 +370,24 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 .confirm-msg small { font-weight: 500; opacity: .85; font-size: 12px; }
 .confirm-msg small[hidden] { display: none; }
 .confirm-bar .btn { min-height: 44px; min-width: 56px; }
+
+/* 局內畫面（第二輪）：下方改為黑白子數＋提示／暫停，投降移進暫停選單 */
+.hud-bottom { align-items: center; justify-content: center; flex-wrap: wrap; width: max-content; max-width: calc(100vw - 16px); }
+.hud-btns { display: flex; gap: 8px; }
+.hud-bottom .btn { min-height: 44px; }
+.hud-counts { display: flex; gap: 8px; }
+.cnt-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 8px; border-radius: 22px; background: rgba(84, 58, 36, .94); border: 1px solid var(--line-hi); box-shadow: 0 3px 10px rgba(0, 0, 0, .4); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+.cnt-pill.turn { border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(236, 199, 122, .35), 0 3px 10px rgba(0, 0, 0, .4); }
+.cnt-pill b { min-width: 1.4em; text-align: center; }
+.cnt-pill small { font-size: 13px; font-weight: 800; }
+.cnt-pill small.up { color: #8fe3a9; } .cnt-pill small.down { color: #ff9c8c; }
+.pause-list { display: grid; gap: 10px; }
+.pause-list .btn { min-height: 48px; justify-content: center; }
+#view[data-fit="side"] .hud-bottom { flex-direction: column; align-items: flex-start; max-width: 230px; }
+#view[data-fit="side"] .confirm-bar { bottom: calc(132px + var(--safe-b)); }
+@media (max-width: 340px) { .turn-chip { white-space: nowrap !important; text-overflow: ellipsis !important; } .cnt-pill { padding: 0 8px 0 6px; font-size: 16px; gap: 4px; } .hud-btns { gap: 6px; } .hud-bottom { gap: 6px; } .hud-bottom .btn { padding-inline: 10px; } }
+@media (max-width: 480px) and (orientation: portrait) {
+  .hud-bottom { flex-direction: column; gap: 8px; }
+  .confirm-bar { bottom: calc(124px + var(--safe-b)); }
+  .turn-chip { font-size: 14px; padding: 4px 10px 4px 8px; white-space: normal; line-height: 1.2; text-overflow: clip; min-height: 44px; }
+}

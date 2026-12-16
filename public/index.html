@@ -86,12 +86,15 @@
     </div>
 
     <div id="hud-bottom" class="hud-bottom" hidden>
-      <button class="btn small ghost hint-btn" type="button" id="btn-hint" aria-label="提示：顯示建議的下一步" data-i18n-attr="aria-label=hud.hintAria" aria-pressed="false"><span data-icon="bulb"></span><span data-i18n="hud.hint">提示</span></button>
-      <button class="btn small danger" type="button" id="btn-resign-local" aria-label="投降：直接判電腦獲勝" data-i18n-attr="aria-label=hud.resignAria"><span data-icon="flag"></span><span data-i18n="hud.resign">投降</span></button>
+      <div id="hud-counts" class="hud-counts" role="group" aria-label="黑白棋子數" data-i18n-attr="aria-label=hud.countsAria"></div>
+      <div class="hud-btns">
+        <button class="btn small ghost hint-btn" type="button" id="btn-hint" aria-label="提示：顯示建議的下一步" data-i18n-attr="aria-label=hud.hintAria" aria-pressed="false"><span data-icon="bulb"></span><span data-i18n="hud.hint">提示</span></button>
+        <button class="btn small ghost" type="button" id="btn-pause" aria-label="暫停：繼續、重新開始、投降或離開" data-i18n-attr="aria-label=hud.pauseAria" aria-haspopup="dialog"><span data-icon="pause"></span><span data-i18n="hud.pause">暫停</span></button>
+      </div>
     </div>
 
     <div id="confirm-bar" class="confirm-bar" hidden>
-      <span class="confirm-msg"><span id="confirm-text">再點同一格落子</span><small id="confirm-last" data-i18n="hud.confirmLast">橘圈是上一手，藍圈是會翻的子</small></span>
+      <span class="confirm-msg"><span id="confirm-text">再點同一格落子</span><small id="confirm-last" data-i18n="hud.confirmLast">橘色角標是上一手，藍圈是會翻的子</small></span>
       <button type="button" class="btn small ghost" id="confirm-cancel" data-i18n="common.cancel">取消</button>
     </div>
 
