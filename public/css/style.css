@@ -391,3 +391,6 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
   .confirm-bar { bottom: calc(124px + var(--safe-b)); }
   .turn-chip { font-size: 14px; padding: 4px 10px 4px 8px; white-space: normal; line-height: 1.2; text-overflow: clip; min-height: 44px; }
 }
+
+/* 極窄螢幕：輪次提示縮小內距與字級，三個字完整顯示 */
+@media (max-width: 340px) { #turn-chip { padding-inline: 5px; gap: 3px; font-size: .8rem; } }
