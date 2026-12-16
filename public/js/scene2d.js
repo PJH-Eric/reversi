@@ -201,7 +201,7 @@
     }
 
     /* ---- 標記 ---- */
-    let legal = [], hint = -1, last = -1, cursor = -1, selected = -1, hover = -1, ghost = { i: -1, p: 0 };
+    let legal = [], hint = -1, last = -1, flips = [], cursor = -1, selected = -1, hover = -1, ghost = { i: -1, p: 0 };
 
     /* ---- 繪製 ---- */
     function drawDisc(x, y, up, sx, sy, lift, alpha) {
@@ -275,6 +275,7 @@
       if (hint >= 0) { const p = center(hint); ctx.strokeStyle = 'rgba(70,225,130,' + (0.6 + 0.4 * pulse) + ')'; ctx.lineWidth = Math.max(3, CELL * 0.08); ctx.beginPath(); ctx.arc(p.x, p.y, CELL * (reduce ? 0.36 : 0.34 + 0.05 * pulse), 0, Math.PI * 2); ctx.stroke(); }
       if (hover >= 0) { drawSquare(hover, 'rgba(255,255,255,.4)', Math.max(2, CELL * 0.04)); }
       if (ghost.i >= 0 && ghost.p) drawDisc(center(ghost.i).x, center(ghost.i).y, ghost.p, 1, 1, 0, 0.55);
+      if (selected >= 0 && flips.length) { ctx.strokeStyle = 'rgba(143,214,255,' + (0.75 + 0.25 * pulse) + ')'; ctx.lineWidth = Math.max(2, CELL * 0.05); for (let n = 0; n < flips.length; n++) { const p = center(flips[n]); ctx.beginPath(); ctx.arc(p.x, p.y, CELL * 0.32, 0, Math.PI * 2); ctx.stroke(); } }
       if (selected >= 0) { const p = center(selected); ctx.strokeStyle = 'rgba(143,214,255,' + (0.7 + 0.3 * pulse) + ')'; ctx.lineWidth = Math.max(3, CELL * 0.07); ctx.beginPath(); ctx.arc(p.x, p.y, CELL * 0.46, 0, Math.PI * 2); ctx.stroke(); }
       if (cursor >= 0) drawSquare(cursor, '#ffffff', Math.max(2.5, CELL * 0.055));
     }
@@ -326,7 +327,7 @@
       setHint(i) { hint = i == null ? -1 : i; },
       setLast(i) { last = i == null ? -1 : i; },
       setCursor(i) { cursor = i == null ? -1 : i; },
-      setSelected(i) { selected = i == null ? -1 : i; },
+      setSelected(i, f) { selected = i == null ? -1 : i; flips = selected >= 0 && f ? f.slice() : []; },
       setHover(i) { hover = i == null ? -1 : i; },
       /** 幽靈棋：滑鼠移到合法格時預覽「這顆會長這樣」 */
       setGhost(i, player) { ghost = { i: (i == null || !player) ? -1 : i, p: player || 0 }; },

@@ -304,8 +304,15 @@
     const m = Store.get('confirmMove');
     return m === 'on' || (m === 'auto' && (pointerType === 'touch' || pointerType === 'pen'));
   }
-  function clearSelection() { G.selected = -1; scene.setSelected(-1); scene.setGhost(-1); $('confirm-bar').hidden = true; }
+  function clearSelection() { G.selected = -1; scene.setSelected(-1, null); scene.setGhost(-1); $('confirm-bar').hidden = true; }
 
+  // 預覽落子：提示「再點同格落子」、翻子數與上一手的橘圈說明
+  function showConfirmBar(n) {
+    const bar = $('confirm-bar'), last = G.state && G.state.lastMove >= 0 && Store.get('showLast');
+    $('confirm-text').textContent = T('hud.confirmBar') + T('hud.confirmFlips', { n });
+    $('confirm-last').hidden = !last;
+    bar.hidden = false;
+  }
   function onTap(e) {
     Sound.unlock();
     if (!inGame() || e.idx < 0) { return; }
@@ -318,7 +325,7 @@
     if (legal.indexOf(idx) < 0) { Sound.play('error'); toast(T('toast.illegal'), 'bad'); clearSelection(); return; }
     if (needConfirm(pointerType)) {
       if (G.selected === idx) { commit(idx); return; }
-      G.selected = idx; scene.setSelected(idx); scene.setGhost(idx, G.me); $('confirm-bar').hidden = false; Sound.play('select');
+      G.selected = idx; const fl = R.flipsFor(G.state.board, idx, G.me); scene.setSelected(idx, fl); scene.setGhost(idx, G.me); showConfirmBar(fl.length); Sound.play('select');
       return;
     }
     commit(idx);
@@ -830,6 +837,7 @@
   /* ================= 多語系 ================= */
   I18N.onChange(() => {
     setLobbyHref(); refreshNames();
+    if (G.selected >= 0 && G.state) showConfirmBar(R.flipsFor(G.state.board, G.selected, G.me).length);
     if (settingsModal && !settingsModal.closed) {
       const scroll = settingsModal.el.querySelector('.modal-body').scrollTop;
       settingsModal.close('language');

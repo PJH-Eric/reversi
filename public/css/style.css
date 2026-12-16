@@ -363,3 +363,10 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
   }
   .home-support > [aria-hidden="true"] { font-size: 1rem; }
 }
+
+/* UX：預覽落子提示（再點同格、翻子數、上一手說明） */
+.confirm-bar { white-space: normal; width: max-content; max-width: min(92vw, 420px); }
+.confirm-msg { display: grid; gap: 2px; text-align: left; line-height: 1.25; }
+.confirm-msg small { font-weight: 500; opacity: .85; font-size: 12px; }
+.confirm-msg small[hidden] { display: none; }
+.confirm-bar .btn { min-height: 44px; min-width: 56px; }
