@@ -398,3 +398,7 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 
 /* 極窄螢幕：輪次提示縮小內距與字級，三個字完整顯示 */
 @media (max-width: 340px) { #turn-chip { padding-inline: 5px; gap: 3px; font-size: .8rem; } }
+
+/* 線上大廳：直向替聊天鈕留底列，矮橫向留左側，按鈕不會被壓住 */
+.screens:has(#scr-lobby.on) { padding-bottom: calc(88px + var(--safe-b)); }
+@media (max-height: 500px) { .screens:has(#scr-lobby.on) { padding-bottom: calc(12px + var(--safe-b)); padding-left: calc(84px + var(--safe-l, 0px)); } }
