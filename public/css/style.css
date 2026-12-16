@@ -312,6 +312,8 @@ body.reduce-motion * { animation-duration: .01ms !important; transition-duration
 .lang-toggle:focus-visible { outline: 3px solid #fff3c4; outline-offset: 2px; }
 .hud-right { flex: none; }
 .turn-chip { flex: 0 1 auto; min-width: 0; }
+.turn-chip .chip-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; }
+.turn-chip .chip-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Inputs can shrink before English action labels wrap. */
 .inline { min-width: 0; flex-wrap: wrap; }
@@ -389,7 +391,9 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 @media (max-width: 480px) and (orientation: portrait) {
   .hud-bottom { flex-direction: column; gap: 8px; }
   .confirm-bar { bottom: calc(124px + var(--safe-b)); }
-  .turn-chip { font-size: 14px; padding: 4px 10px 4px 8px; white-space: normal; line-height: 1.2; text-overflow: clip; min-height: 44px; }
+  .hud-top { gap: 6px; } .hud-right { gap: 5px; } .hud-btns { gap: 5px; }
+  .turn-chip { font-size: 13px; gap: 4px; padding: 4px 8px 4px 6px; white-space: nowrap; line-height: 1.2; min-height: 44px; }
+  .turn-chip .chip-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* 極窄螢幕：輪次提示縮小內距與字級，三個字完整顯示 */

@@ -45,7 +45,7 @@
 
     'home.title1': '黑白', 'home.title2': '棋',
     'home.sub': '翻轉棋子，把整盤染成你的顏色',
-    'home.solo': '一個人玩', 'home.online': '跟別人玩', 'home.how': '怎麼玩',
+    'home.solo': '一個人玩', 'home.online': '跟別人玩', 'home.resume': '繼續對局', 'home.how': '怎麼玩',
     'home.statsOnline': '單機戰績　勝 {w}　負 {l}　和 {d}',
     'home.statsOffline': '目前沒有設定伺服器，只能玩單機　·　單機戰績 勝 {w}　負 {l}　和 {d}',
 
@@ -78,7 +78,7 @@
     'status.waitOpp': '等待對手加入…（可複製邀請連結給朋友）', 'status.waitReady': '雙方按「準備好了」就開始',
     'status.over': '對局結束', 'status.overScore': '對局結束　{b} 比 {w}',
     'status.yourTurn': '輪到你下棋（{c}）', 'status.cpu': '電腦思考中…', 'status.turnOf': '輪到 {n}（{c}）',
-    'chip.yourTurn': '輪到你', 'chip.cpu': '電腦思考中', 'chip.turnOf': '輪到 {n}',
+    'chip.yourTurn': '輪到你', 'chip.theirTurn': '輪到對手', 'chip.cpu': '電腦思考中', 'chip.turnOf': '輪到 {n}',
     'timer.aria': '本步剩餘 {s} 秒',
 
     'act.resign': '投降', 'act.restart': '重新開始', 'act.leave': '離開', 'act.resignOnline': '認輸', 'act.leaveRoom': '離開房間',
@@ -208,7 +208,7 @@
 
     'home.title1': 'Reversi', 'home.title2': '',
     'home.sub': 'Flip discs and turn the whole board your color',
-    'home.solo': 'Solo', 'home.online': 'Online', 'home.how': 'How to Play',
+    'home.solo': 'Solo', 'home.online': 'Online', 'home.resume': 'Resume game', 'home.how': 'How to Play',
     'home.statsOnline': 'Solo record  W {w}  L {l}  D {d}',
     'home.statsOffline': 'No server set up, so solo play only  ·  Solo record W {w}  L {l}  D {d}',
 
@@ -241,7 +241,7 @@
     'status.waitOpp': 'Waiting for an opponent… (copy the invite link for a friend)', 'status.waitReady': 'Starts when both players tap Ready',
     'status.over': 'Game over', 'status.overScore': 'Game over  {b} to {w}',
     'status.yourTurn': 'Your turn ({c})', 'status.cpu': 'Computer is thinking…', 'status.turnOf': "{n}'s turn ({c})",
-    'chip.yourTurn': 'Your turn', 'chip.cpu': 'Thinking…', 'chip.turnOf': "{n}'s turn",
+    'chip.yourTurn': 'Your turn', 'chip.theirTurn': 'Their turn', 'chip.cpu': 'Thinking…', 'chip.turnOf': "{n}'s turn",
     'timer.aria': '{s} seconds left for this move',
 
     'act.resign': 'Resign', 'act.restart': 'Restart', 'act.leave': 'Leave', 'act.resignOnline': 'Resign', 'act.leaveRoom': 'Leave Room',
@@ -410,6 +410,7 @@
   "home.sub": "翻转棋子，把整盘染成你的颜色",
   "home.solo": "一个人玩",
   "home.online": "跟别人玩",
+  "home.resume": "继续对局",
   "home.how": "怎么玩",
   "home.statsOnline": "单机战绩　胜 {w}　负 {l}　和 {d}",
   "home.statsOffline": "目前没有设定伺服器，只能玩单机　·　单机战绩 胜 {w}　负 {l}　和 {d}",
@@ -474,6 +475,7 @@
   "chip.yourTurn": "轮到你",
   "chip.cpu": "电脑思考中",
   "chip.turnOf": "轮到 {n}",
+  "chip.theirTurn": "轮到对手",
   "timer.aria": "本步剩余 {s} 秒",
   "act.resign": "投降",
   "act.restart": "重新开始",

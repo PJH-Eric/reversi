@@ -130,15 +130,19 @@
   function renderBadge() { const b = $('side-badge'); b.hidden = G.unread <= 0 || app.dataset.side === 'open'; b.textContent = G.unread > 9 ? '9+' : G.unread; }
 
   /* ---------- 首頁 ---------- */
+  /* 可恢復的線上對局：分頁內記房號（與 clientId 同為 sessionStorage）；進房時寫入、離開／房間消失時清除，超過 30 分鐘視為失效 */
+  const RESUME_KEY = 'reversi:resume';
+  function resumeMark(room) { try { if (room) sessionStorage.setItem(RESUME_KEY, JSON.stringify({ room: room, t: Date.now() })); else sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* ignore */ } }
+  function canResume() { try { const m = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); return !!(m && m.room && Date.now() - m.t < 30 * 60 * 1000); } catch (e) { return false; } }
   function renderHome() {
     const s = Store.get('stats'), box = $('scr-home');
-    const online = Net.enabled;
+    const online = Net.enabled, resume = online && canResume();
     box.replaceChildren(
       h('h1', { id: 'home-title' }, T('home.title1'), h('span', { class: 'b' }), h('span', { class: 'w' }), T('home.title2')),
       h('p', { class: 'sub' }, T('home.sub')),
       h('div', { class: 'menu' },
-        h('button', { class: 'btn primary big', type: 'button', onclick: () => show('setup') }, T('home.solo')),
-        h('button', { class: 'btn big', type: 'button', disabled: !online, 'aria-disabled': String(!online), onclick: () => online && show('lobby') }, T('home.online')),
+        h('button', { class: 'btn' + (resume ? '' : ' primary') + ' big', type: 'button', onclick: () => show('setup') }, T('home.solo')),
+        h('button', { class: 'btn big' + (resume ? ' primary resume' : ''), type: 'button', disabled: !online, 'aria-disabled': String(!online), onclick: () => online && show('lobby') }, resume ? T('home.resume') : T('home.online')),
         h('button', { class: 'btn ghost big', type: 'button', onclick: openHow }, T('home.how'))),
       h('p', { class: 'foot-note' }, T(online ? 'home.statsOnline' : 'home.statsOffline', { w: s.wins, l: s.losses, d: s.draws })));
   }
@@ -445,6 +449,11 @@
   }
   function setStatus() { const t = statusText(); $('status-line').textContent = t; $('status-line').removeAttribute('aria-label'); renderChip(); }
 
+  /* 「輪到 對手名稱」：前綴固定、名稱過長時只縮名稱，維持一行 */
+  function turnOfNode(name) {
+    const parts = T('chip.turnOf', { n: '\u0001' }).split('\u0001');
+    return [parts[0].replace(/ $/, '\u00a0'), h('span', { class: 'chip-n' }, name), parts[1] || ''];
+  }
   function renderChip() {
     const chip = $('turn-chip');
     if (!inGame() || !G.state || G.state.over || (isOnline() && G.room && G.room.status !== 'playing')) { chip.hidden = true; return; }
@@ -453,7 +462,7 @@
     // 單機開局第一手：把「你執哪色、誰先下」併進同一個提示，不再另跳吐司
     // 極窄螢幕放不下整句，直接顯示輪到誰（執子顏色看旁邊的棋子）
     const opening = isLocal() && !G.hist.length && innerWidth >= 350;
-    chip.replaceChildren(discIco(t, 'sm'), opening ? T(G.me === BLACK ? 'chip.firstBlack' : 'chip.firstWhite') : mine ? T('chip.yourTurn') : (isLocal() ? T('chip.cpu') : T('chip.turnOf', { n: G.names[t] || COLOR_NAME[t] })));
+    chip.replaceChildren(discIco(t, 'sm'), h('span', { class: 'chip-t' }, opening ? T(G.me === BLACK ? 'chip.firstBlack' : 'chip.firstWhite') : mine ? T('chip.yourTurn') : (isLocal() ? T('chip.cpu') : (innerWidth < 420 ? T('chip.theirTurn') : turnOfNode(G.names[t] || COLOR_NAME[t])))));
   }
 
   function renderSideActions() {
@@ -533,14 +542,16 @@
     const codeIn = h('input', { type: 'text', maxlength: '4', placeholder: T('lobby.codePh'), 'aria-label': T('lobby.codeAria'), id: 'code-input', style: 'text-transform:uppercase' });
     const joinCode = () => { const c = codeIn.value.trim().toUpperCase(); if (c.length < 4) { toast(T('toast.codeNeeded'), 'bad'); return; } Net.send({ type: 'join', roomId: c, want: 'player', name: nick() }); };
     codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') joinCode(); });
+    const shuffleBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: () => { nameIn.value = randomName(); Store.set('nickname', nameIn.value); Net.send({ type: 'name', name: nameIn.value }); } }, T('lobby.shuffle'));
+    const nickField = h('div', { class: 'field' }, h('label', { for: 'nick-input' }, T('lobby.nick')), h('div', { class: 'inline' }, nameIn, shuffleBtn));
     box.replaceChildren(...[
       h('div', { class: 'card-head' }, h('h2', { class: 'title', id: 'lobby-title' }, T('lobby.title')), h('button', { class: 'btn small ghost', type: 'button', onclick: () => { Net.close(); G.invite = null; show('home'); } }, T('common.back'))),
       h('div', { class: 'net-note', id: 'net-note' }),
       h('div', { class: 'sub', id: 'online-count', 'aria-live': 'polite' }),
-      G.invite ? inviteCard() : null,
+      G.invite ? inviteCard(nickField) : null,
       h('div', { class: 'lobby-grid' },
         h('section', null,
-          h('div', { class: 'field' }, h('label', { for: 'nick-input' }, T('lobby.nick')), h('div', { class: 'inline' }, nameIn, h('button', { class: 'btn small ghost', type: 'button', onclick: () => { nameIn.value = randomName(); Store.set('nickname', nameIn.value); Net.send({ type: 'name', name: nameIn.value }); } }, T('lobby.shuffle')))),
+          G.invite ? null : nickField,
           h('div', { class: 'sec-title' }, T('lobby.create')), limitSeg, privRow,
           h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-top:10px', onclick: () => Net.send({ type: 'create', name: nick(), limit: G.draftLimit, isPrivate: G.draftPrivate }) }, T('lobby.create')),
           h('div', { class: 'sec-title' }, T('lobby.joinCode')), h('div', { class: 'field' }, h('div', { class: 'inline' }, codeIn, h('button', { class: 'btn small', type: 'button', onclick: joinCode }, T('common.join'))))),
@@ -548,10 +559,11 @@
     renderNetNote(); renderOnlineCount(); renderRoomList();
     Net.send({ type: 'lobby' });
   }
-  function inviteCard() {
+  function inviteCard(nickField) {
     const inv = G.invite;
     return h('div', { class: 'invite-card', role: 'group', 'aria-label': T('invite.aria') },
       h('h3', null, T('invite.title', { r: inv.room })),
+      nickField,
       h('p', { class: 'sub', style: 'text-align:left;margin:0 0 10px' }, T('invite.sub')),
       G.inviteError ? h('p', { class: 'toast bad', style: 'margin-bottom:10px' }, G.inviteError) : null,
       h('div', { class: 'room-actions' },
@@ -585,7 +597,7 @@
   }
 
   /* ================= 線上：房間與對局 ================= */
-  function leaveOnlineQuiet() { G.room = null; G.queue = []; G.waitingMove = false; G.gameNo = -1; G.unread = 0; renderBadge(); $('chat-list').replaceChildren(); }
+  function leaveOnlineQuiet() { resumeMark(null); G.room = null; G.queue = []; G.waitingMove = false; G.gameNo = -1; G.unread = 0; renderBadge(); $('chat-list').replaceChildren(); }
 
   function onRoom(room) {
     GameAnalytics.sync(room.status, room.id + '|' + room.game.number, { mode: 'online', players: 2, spectator: room.you.role !== 'player' });
@@ -606,6 +618,7 @@
     G.room.seats.forEach(s => { if (s) G.names[s.color] = s.name; });
   }
   function enterOnline(room) {
+    resumeMark(room.id);
     G.mode = 'online'; G.gameId++; G.aiToken++; G.busy = false; G.queue = []; G.waitingMove = false; G.resultShown = false;
     G.resultDismissed = room.game.over; G.hist = [];
     G.me = room.you.color || 0; syncNames();
@@ -753,7 +766,7 @@
       else if (m.op === 'error') LobbyChatUI.error(m.code);
     });
   }
-  Net.on('lobby', m => { G.lobby = m.rooms || []; G.onlineCount = Number.isInteger(m.online) && m.online >= 0 ? m.online : null; if (G.screen === 'lobby') { renderOnlineCount(); renderRoomList(); } });
+  Net.on('lobby', m => { if (!G.room && canResume()) { resumeMark(null); if (G.screen === 'home') renderHome(); } G.lobby = m.rooms || []; G.onlineCount = Number.isInteger(m.online) && m.online >= 0 ? m.online : null; if (G.screen === 'lobby') { renderOnlineCount(); renderRoomList(); } });
   Net.on('room', m => onRoom(m.room));
   Net.on('moved', onMoved);
   Net.on('chat', m => addChat(m.msg));
