@@ -5,6 +5,9 @@ const { createGateway, GAME_ID } = gateway;
 const MAX_MESSAGE_BYTES = 64 * 1024;
 const HEARTBEAT_MS = 1000;
 const CLIENT_TIMEOUT_MS = 9000;
+// Held-open sockets keep the DO awake/billing; close after 10 min without
+// real game traffic (heartbeat ping/hb does not count). Clients reconnect.
+const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 const ORIGIN = 'https://pjh-eric.github.io';
 const DO_VERSION = 'v2';
 
@@ -28,6 +31,8 @@ export default {
       }
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
       if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers });
+      // Edge health: forwarding would wake the DO and burn duration quota.
+      if (pathname === '/health') return Response.json({ ok: true, service: GAME_ID }, { headers });
     }
 
     const id = env.HUB.idFromName(`${GAME_ID}-${DO_VERSION}`);
@@ -88,6 +93,7 @@ export class GameLobby extends DurableObject {
   connect(server) {
     let closed = false;
     let lastMessage = Date.now();
+    let lastActivity = Date.now();
     let onDisconnect;
     const disconnect = () => {
       if (closed) return;
@@ -105,6 +111,7 @@ export class GameLobby extends DurableObject {
     };
     const checkTimeout = now => {
       if (now - lastMessage >= CLIENT_TIMEOUT_MS) close(1008, 'Heartbeat timeout');
+      else if (now - lastActivity >= IDLE_TIMEOUT_MS) close(1001, 'Idle timeout');
     };
 
     this.connections.add(checkTimeout);
@@ -117,6 +124,7 @@ export class GameLobby extends DurableObject {
     this.gateway.connect({
       get alive() { return !closed && server.readyState === WebSocket.OPEN; },
       sendJSON(message) {
+        if (message?.type !== 'hb' && message?.type !== 'pong') lastActivity = Date.now();
         if (this.alive) server.send(JSON.stringify(message));
       },
       ping() {
@@ -135,6 +143,10 @@ export class GameLobby extends DurableObject {
             return;
           }
           lastMessage = Date.now();
+          try {
+            const type = JSON.parse(data).type;
+            if (type !== 'ping' && type !== 'hb' && type !== 'heartbeat') lastActivity = lastMessage;
+          } catch { lastActivity = lastMessage; }
           handler(data);
         });
       }
